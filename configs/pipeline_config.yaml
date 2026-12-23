@@ -1,0 +1,19 @@
+pipeline:
+  name: "MetroInspect-3D"
+  unit_scale_mm: 1000.0
+
+preprocessing:
+  voxel_size: 0.002
+  sor_nb_neighbors: 20
+  sor_std_ratio: 2.0
+  remove_background_plane: true
+  ransac_distance_threshold: 0.003
+
+alignment:
+  icp_max_correspondence_distance: 0.025
+  icp_max_iterations: 80
+
+inspection:
+  tolerance_mm: 1.5
+  min_defect_cluster_points: 20
+  dbscan_eps: 0.006
