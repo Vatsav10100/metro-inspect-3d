@@ -2,7 +2,13 @@ from dataclasses import dataclass
 from typing import Tuple, Dict, Any
 import numpy as np
 import open3d as o3d
+import fast_metrics
 
+try:
+    import fast_metrics
+    HAS_CPP_CORE = True
+except ImportError:
+    HAS_CPP_CORE = False
 
 @dataclass
 class InspectionResult:
@@ -70,7 +76,18 @@ class PointCloudInspector:
         clean_ref = self.preprocess(ref_pcd, is_reference=True)
         aligned_scan, _ = self.align_to_reference(clean_scan, clean_ref)
 
-        dists_mm = np.asarray(aligned_scan.compute_point_cloud_distance(clean_ref)) * scale
+        if HAS_CPP_CORE:
+            # Find nearest reference neighbor indices via Open3D KDTree, then run C++ OpenMP L2 kernel
+            ref_tree = o3d.geometry.KDTreeFlann(clean_ref)
+            scan_pts = np.asarray(aligned_scan.points)
+            ref_pts = np.asarray(clean_ref.points)
+            matched_ref_pts = np.empty_like(scan_pts)
+            for idx, pt in enumerate(scan_pts):
+                _, nn_idx, _ = ref_tree.search_knn_vector_3d(pt, 1)
+                matched_ref_pts[idx] = ref_pts[nn_idx[0]]
+            dists_mm = fast_metrics.compute_deviation_mm(scan_pts, matched_ref_pts, scale)
+        else:
+            dists_mm = np.asarray(aligned_scan.compute_point_cloud_distance(clean_ref)) * scale
         defect_mask = dists_mm > insp_cfg["tolerance_mm"]
 
         colors = np.zeros((len(dists_mm), 3))
