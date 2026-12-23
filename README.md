@@ -1,6 +1,6 @@
 # MetroInspect-3D
 
-
+[![CI](https://github.com/Vatsav10100/metro-inspect-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/Vatsav10100/metro-inspect-3d/actions/workflows/ci.yml)
 
 **Hybrid C++/Python 3D Point-Cloud Metrology & Automated Surface Defect Inspection Engine**
 
