@@ -1,6 +1,6 @@
 # MetroInspect-3D
 
-[![CI](https://github.com)](https://github.com)
+
 
 **Hybrid C++/Python 3D Point-Cloud Metrology & Automated Surface Defect Inspection Engine**
 
